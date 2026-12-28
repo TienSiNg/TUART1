@@ -5,12 +5,13 @@ import {
 
 // THAY BẰNG FIREBASE CONFIG CỦA BẠN
 const firebaseConfig = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_PROJECT.firebaseapp.com",
-  projectId: "YOUR_PROJECT_ID",
-  storageBucket: "YOUR_PROJECT.appspot.com",
-  messagingSenderId: "YOUR_SENDER_ID",
-  appId: "YOUR_APP_ID"
+  apiKey: "AIzaSyC6BoSrAYKcBwCXaGIAd3onxb4F47F3q08",
+  authDomain: "fir-config-e6cca.firebaseapp.com",
+  projectId: "fir-config-e6cca",
+  storageBucket: "fir-config-e6cca.firebasestorage.app",
+  messagingSenderId: "726387497980",
+  appId: "1:726387497980:web:34f8fcf4a9dad8d5d03079",
+  measurementId: "G-GYH96E01RF"
 };
 
 const app = initializeApp(firebaseConfig);
