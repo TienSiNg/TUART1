@@ -1,9 +1,6 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {
-  getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {
-  getFirestore, collection, addDoc, deleteDoc, doc, onSnapshot, query, where, orderBy
+  getFirestore, collection, addDoc, deleteDoc, doc, onSnapshot, query, orderBy
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 // THAY BẰNG FIREBASE CONFIG CỦA BẠN
@@ -17,29 +14,19 @@ const firebaseConfig = {
 };
 
 const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
 const db = getFirestore(app);
 const dealsRef = collection(db, "team_deals");
-
-const loginSection = document.getElementById("loginSection");
-const appSection = document.getElementById("appSection");
-const loginForm = document.getElementById("loginForm");
-const loginBtn = document.getElementById("loginBtn");
-const loginError = document.getElementById("loginError");
-const logoutBtn = document.getElementById("logoutBtn");
-const userEmailEl = document.getElementById("userEmail");
 
 const form = document.getElementById("dealForm");
 const saveBtn = document.getElementById("saveBtn");
 const tbody = document.getElementById("dealTableBody");
+const filterOwner = document.getElementById("filterOwner");
 const filterMonth = document.getElementById("filterMonth");
 const exportCsvBtn = document.getElementById("exportCsv");
 
 document.getElementById("dealDate").valueAsDate = new Date();
 filterMonth.value = new Date().toISOString().slice(0, 7);
 
-let currentUser = null;
-let unsubscribeDeals = null;
 let allDeals = [];
 
 const formatVnd = (n) => Number(n || 0).toLocaleString("vi-VN") + " ₫";
@@ -51,8 +38,13 @@ function escapeHtml(str) {
 }
 
 function getFilteredDeals() {
+  const owner = filterOwner.value;
   const month = filterMonth.value;
-  return allDeals.filter((item) => !month || (item.dealDate || "").startsWith(month));
+  return allDeals.filter((item) => {
+    const matchOwner = owner === "ALL" || item.owner === owner;
+    const matchMonth = !month || (item.dealDate || "").startsWith(month);
+    return matchOwner && matchMonth;
+  });
 }
 
 function render() {
@@ -76,7 +68,7 @@ function render() {
     <tr>
       <td>${escapeHtml(r.dealDate || "")}</td>
       <td><strong>${escapeHtml(r.customerName)}</strong><br><small>${escapeHtml(r.phone || "")}</small></td>
-      <td>${escapeHtml(r.ownerEmail || "")}</td>
+      <td>${escapeHtml(r.owner || "")}</td>
       <td>${escapeHtml(r.status || "")}</td>
       <td>${formatVnd(r.amount)}</td>
       <td>${Number(r.demos || 0)}</td>
@@ -86,67 +78,14 @@ function render() {
   `).join("");
 }
 
-loginForm.addEventListener("submit", async (e) => {
-  e.preventDefault();
-  loginError.textContent = "";
-  loginBtn.disabled = true;
-  try {
-    await signInWithEmailAndPassword(
-      auth,
-      document.getElementById("loginEmail").value.trim(),
-      document.getElementById("loginPassword").value
-    );
-    loginForm.reset();
-  } catch (err) {
-    loginError.textContent = "Sai email hoặc mật khẩu.";
-  } finally {
-    loginBtn.disabled = false;
-  }
-});
-
-logoutBtn.addEventListener("click", () => signOut(auth));
-
-onAuthStateChanged(auth, (user) => {
-  currentUser = user;
-  if (unsubscribeDeals) {
-    unsubscribeDeals();
-    unsubscribeDeals = null;
-  }
-
-  if (!user) {
-    loginSection.hidden = false;
-    appSection.hidden = true;
-    allDeals = [];
-    render();
-    return;
-  }
-
-  loginSection.hidden = true;
-  appSection.hidden = false;
-  userEmailEl.textContent = user.email;
-
-  const q = query(
-    dealsRef,
-    where("ownerUid", "==", user.uid),
-    orderBy("createdAt", "desc")
-  );
-
-  unsubscribeDeals = onSnapshot(q, (snap) => {
-    allDeals = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-    render();
-  });
-});
-
 form.addEventListener("submit", async (e) => {
   e.preventDefault();
-  if (!currentUser) return;
   saveBtn.disabled = true;
   try {
     await addDoc(dealsRef, {
       customerName: document.getElementById("customerName").value.trim(),
       phone: document.getElementById("phone").value.trim(),
-      ownerUid: currentUser.uid,
-      ownerEmail: currentUser.email,
+      owner: document.getElementById("owner").value,
       status: document.getElementById("status").value,
       amount: Number(document.getElementById("amount").value || 0),
       demos: Number(document.getElementById("demos").value || 0),
@@ -157,7 +96,7 @@ form.addEventListener("submit", async (e) => {
     form.reset();
     document.getElementById("dealDate").valueAsDate = new Date();
   } catch (err) {
-    alert("Không thể lưu dữ liệu. Kiểm tra lại kết nối.");
+    alert("Không thể lưu dữ liệu. Kiểm tra lại firebaseConfig hoặc Firestore Rules.");
   } finally {
     saveBtn.disabled = false;
   }
@@ -169,15 +108,16 @@ tbody.addEventListener("click", async (e) => {
   await deleteDoc(doc(db, "team_deals", id));
 });
 
+filterOwner.addEventListener("change", render);
 filterMonth.addEventListener("change", render);
 
 exportCsvBtn.addEventListener("click", () => {
   const rows = getFilteredDeals();
-  const header = ["Ngay", "KhachHang", "SDT", "TaiKhoan", "TrangThai", "DoanhSo", "Demo", "GhiChu"];
+  const header = ["Ngay", "KhachHang", "SDT", "Sales", "TrangThai", "DoanhSo", "Demo", "GhiChu"];
   const lines = [
     header.join(","),
     ...rows.map((r) => [
-      r.dealDate, r.customerName, r.phone, r.ownerEmail, r.status, r.amount, r.demos, r.note
+      r.dealDate, r.customerName, r.phone, r.owner, r.status, r.amount, r.demos, r.note
     ].map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`).join(","))
   ];
   const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
@@ -187,4 +127,9 @@ exportCsvBtn.addEventListener("click", () => {
   a.download = `bao-cao-sales-${filterMonth.value || "all"}.csv`;
   a.click();
   URL.revokeObjectURL(url);
+});
+
+onSnapshot(query(dealsRef, orderBy("createdAt", "desc")), (snap) => {
+  allDeals = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+  render();
 });
