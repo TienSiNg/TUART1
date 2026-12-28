@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CRM Team Kinh Doanh - Tú Uniform</title>
+  <title>CRM Sales - Tú Uniform</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <!-- Màn hình đăng nhập (mặc định hiện) -->
+  <!-- Màn hình đăng nhập -->
   <section id="loginSection" class="login-wrap">
     <div class="card login-card">
       <h1>CRM Team Kinh Doanh</h1>
-      <p class="muted">Vui lòng đăng nhập bằng tài khoản được cấp để xem và nhập liệu.</p>
+      <p class="muted">Đăng nhập bằng tài khoản được cấp để xem và nhập liệu.</p>
       <form id="loginForm" class="form-grid" style="margin-top: 14px;">
         <input type="email" id="loginEmail" placeholder="Email công việc" required class="span-2" />
         <input type="password" id="loginPassword" placeholder="Mật khẩu" required class="span-2" />
@@ -21,22 +21,14 @@
     </div>
   </section>
 
-  <!-- Giao diện CRM (chỉ hiện sau khi đăng nhập thành công) -->
+  <!-- Giao diện CRM (chỉ hiện sau khi đăng nhập) -->
   <div id="appSection" hidden>
     <header class="topbar">
       <div>
-        <h1>CRM Team Kinh Doanh</h1>
-        <p class="muted">
-          Tài khoản: <strong id="userEmail"></strong>
-          <span id="roleBadge" class="badge"></span>
-        </p>
+        <h1>CRM Cá Nhân - Sales</h1>
+        <p class="muted">Tài khoản: <strong id="userEmail"></strong></p>
       </div>
       <div class="filters">
-        <select id="filterOwner" hidden>
-          <option value="ALL">Tất cả sales</option>
-          <option value="Sĩ">Sĩ</option>
-          <option value="Vân">Vân</option>
-        </select>
         <input type="month" id="filterMonth" />
         <button type="button" id="logoutBtn" class="btn-secondary">Đăng xuất</button>
       </div>
@@ -56,7 +48,7 @@
         <strong id="kpiErrors">0</strong>
       </div>
       <div class="card">
-        <span>Demo thiết kế (Đạt)</span>
+        <span>Demo thiết kế</span>
         <strong id="kpiDemos">0</strong>
       </div>
     </section>
@@ -66,11 +58,7 @@
         <h2>Thêm khách hàng / Đơn hàng</h2>
         <form id="dealForm" class="form-grid">
           <input type="text" id="customerName" placeholder="Tên khách / Công ty" required class="span-2" />
-          <input type="text" id="phone" placeholder="SĐT / Zalo" />
-          <select id="owner">
-            <option value="Sĩ">Phụ trách: Sĩ</option>
-            <option value="Vân">Phụ trách: Vân</option>
-          </select>
+          <input type="text" id="phone" placeholder="SĐT / Zalo" class="span-2" />
           <select id="status">
             <option value="Lead">Lead mới</option>
             <option value="Won">Đã chốt</option>
@@ -78,7 +66,7 @@
           </select>
           <input type="date" id="dealDate" required />
           <input type="number" id="amount" placeholder="Doanh số (VNĐ)" min="0" step="1000" value="0" />
-          <input type="number" id="demos" placeholder="Số demo (Đạt)" min="0" value="0" />
+          <input type="number" id="demos" placeholder="Số demo" min="0" value="0" />
           <input type="text" id="note" placeholder="Ghi chú (vải, in PET/thêu, mã báo giá...)" class="span-2" />
           <button type="submit" id="saveBtn" class="span-2">Lưu lên hệ thống</button>
         </form>
@@ -95,7 +83,7 @@
               <tr>
                 <th>Ngày</th>
                 <th>Khách hàng</th>
-                <th>Sales</th>
+                <th>Tài khoản</th>
                 <th>Trạng thái</th>
                 <th>Doanh số</th>
                 <th>Demo</th>
